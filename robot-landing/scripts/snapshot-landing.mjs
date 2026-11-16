@@ -39,7 +39,6 @@ try {
       discounted_price_irr: p.discounted_price_irr,
       duration_days: p.duration_days,
       balance_gift_amount_usdmicro: p.balance_gift_amount_usdmicro,
-      wallet_topup_saving_irr: p.wallet_topup_saving_irr ?? 0,
       is_active: p.is_active,
       is_recommended: p.is_recommended,
       is_default: p.is_default,

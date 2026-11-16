@@ -8,9 +8,6 @@ import { useLanding } from '@/lib/landing/client'
 import { Icon } from '@/ui/Icon'
 import { SplitHeading } from '@/ui/SplitHeading'
 
-/** The API quotes the wallet top-up saving for this many credits. */
-const TOPUP_SAVING_CREDITS = 1000
-
 /** Desktop columns follow the number of paid plans the API returns (Tailwind needs the class names spelled out). */
 const DESKTOP_COLUMNS: Record<number, string> = {
   1: 'lg:max-w-md lg:grid-cols-1',
@@ -96,13 +93,6 @@ export function Plans({ onChoose }: { onChoose: (planSlug: string) => void }) {
                     </span>
                     <span className="text-lg text-muted-foreground @min-[330px]:text-xl">{t('plans.currency')}</span>
                   </p>
-
-                  {p.topupSavingToman > 0 && (
-                    <p className="mt-6 flex gap-3 text-body-sm leading-7 text-foreground/90">
-                      <Icon name="check" className="mt-1.5 size-4 shrink-0 text-accent" />
-                      {t('plans.topupSaving', { credits: formatNumber(TOPUP_SAVING_CREDITS), amount: formatNumber(p.topupSavingToman) })}
-                    </p>
-                  )}
                 </div>
 
                 {/* Tear line + stub */}
