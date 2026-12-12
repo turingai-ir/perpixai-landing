@@ -6,6 +6,7 @@ import { formatNumber } from '@/i18n/format'
 import { durationLabels, primaryDuration } from '@/lib/landing/format'
 import { useLanding } from '@/lib/landing/client'
 import { Icon } from '@/ui/Icon'
+import { PlanStudio } from '@/ui/PlanStudio'
 import { SplitHeading } from '@/ui/SplitHeading'
 
 /** Desktop columns follow the number of paid plans the API returns (Tailwind needs the class names spelled out). */
@@ -93,6 +94,7 @@ export function Plans({ onChoose }: { onChoose: (planSlug: string) => void }) {
                     </span>
                     <span className="text-lg text-muted-foreground @min-[330px]:text-xl">{t('plans.currency')}</span>
                   </p>
+                  {p.studio && <PlanStudio studio={p.studio} />}
                 </div>
 
                 {/* Tear line + stub */}

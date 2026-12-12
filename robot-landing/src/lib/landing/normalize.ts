@@ -1,4 +1,8 @@
-import type { ApiModel, ApiPlan, LandingData, Model, ModelInput, ModelKind, Plan } from './types'
+import type { ApiModel, ApiPlan, LandingData, Model, ModelInput, ModelKind, Plan, StudioBenefits, StudioLimitKey } from './types'
+
+/** The model subtitles are made with; a plan without it cannot make any, whatever its limits say. */
+export const SUBTITLE_MODEL = 'GOOGLE_GEMINI_3_5_TRANSCRIBE'
+const STUDIO_SCOPES = ['studio:read', 'studio:write']
 
 const OWNERS: Record<string, string> = {
   BLACK_FOREST_LABS: 'Black Forest Labs',
@@ -28,6 +32,22 @@ const strs = (v: unknown) => (Array.isArray(v) && v.every((x) => typeof x === 's
 /** Both endpoints have shipped as a bare array and as `{ items: [...] }`. */
 const list = (v: unknown): unknown[] | null => (Array.isArray(v) ? v : isObj(v) && Array.isArray(v.items) ? v.items : null)
 
+const limit = (v: unknown) => (typeof v === 'number' && v > 0 ? v : 0)
+
+/** null when the plan has no studio. A limit of 0 (or none) is no limit. */
+export function studioBenefits(scopes: string[], allowedModels: string[], settings: unknown): StudioBenefits | null {
+  if (!STUDIO_SCOPES.every((scope) => scopes.includes(scope))) return null
+  if (!allowedModels.includes(SUBTITLE_MODEL)) return { subtitleLimits: null }
+  const studio = isObj(settings) && isObj(settings.studio) ? settings.studio : {}
+  const limits: [StudioLimitKey, number][] = [
+    ['videoMinutes', Math.ceil(limit(studio.transcript_max_duration_seconds) / 60)],
+    ['dailyCount', limit(studio.transcript_daily_limit)],
+    ['dailyMinutes', limit(studio.transcript_daily_minutes_limit)],
+    ['monthlyMinutes', limit(studio.transcript_monthly_minutes_limit)],
+  ]
+  return { subtitleLimits: limits.flatMap(([key, value]) => (value ? [{ key, value }] : [])) }
+}
+
 function readPlan(v: unknown): ApiPlan | null {
   if (!isObj(v)) return null
   const name = str(v.name)
@@ -48,6 +68,9 @@ function readPlan(v: unknown): ApiPlan | null {
     is_active: v.is_active !== false,
     is_recommended: v.is_recommended === true,
     is_default: v.is_default === true,
+    scopes: strs(v.scopes) ?? [],
+    allowed_models: strs(v.allowed_models) ?? [],
+    settings: v.settings,
   }
 }
 
@@ -105,6 +128,7 @@ export function parseLanding(
       durationDays: p.duration_days,
       recommended: p.is_recommended,
       free: priceToman === 0,
+      studio: studioBenefits(p.scopes, p.allowed_models, p.settings),
     }
   }
   const all = apiPlans.map(toPlan)

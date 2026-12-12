@@ -78,6 +78,15 @@
         "noun": "{{days}} روز"
       }
     },
+    "studio": {
+      "title": "دسترسی به استودیو",
+      "subtitles": "زیرنویس هوشمند، با این سقف‌ها:",
+      "subtitlesUnlimited": "زیرنویس هوشمند بدون محدودیت",
+      "videoMinutes": "هر ویدیو تا {{value}} دقیقه",
+      "dailyCount": "روزی تا {{value}} زیرنویس",
+      "dailyMinutes": "روزی تا {{value}} دقیقه ویدیو",
+      "monthlyMinutes": "ماهی تا {{value}} دقیقه ویدیو"
+    },
     "free": {
       "lead": "می‌خوای اول امتحان کنی؟",
       "title": "{{name}}",

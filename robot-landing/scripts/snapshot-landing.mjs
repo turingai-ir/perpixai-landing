@@ -9,12 +9,13 @@
  *    so offline development and a Docker build without egress still work. With `--strict` or LANDING_DATA_STRICT=1 it exits 1 instead.
  *  - The file is rewritten only when plans/models actually changed (so git stays clean), and an answer is accepted only if
  *    parseLanding() (the same validation the page uses) can read it: a malformed response never replaces good data.
- *  - Only the fields the landing reads are kept (no scopes, ids or timestamps).
+ *  - Only the fields the landing reads are kept (no ids or timestamps; of the plan's scopes, models and settings, only the
+ *    studio's).
  *
  * LANDING_API_URL overrides the API base (default https://api.perpixai.ir).
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { parseLanding } from '../src/lib/landing/normalize.ts'
+import { SUBTITLE_MODEL, parseLanding } from '../src/lib/landing/normalize.ts'
 
 const base = process.env.LANDING_API_URL || 'https://api.perpixai.ir'
 const strict = process.argv.includes('--strict') || process.env.LANDING_DATA_STRICT === '1'
@@ -42,6 +43,9 @@ try {
       is_active: p.is_active,
       is_recommended: p.is_recommended,
       is_default: p.is_default,
+      scopes: (p.scopes ?? []).filter((scope) => scope.startsWith('studio:')),
+      allowed_models: (p.allowed_models ?? []).filter((model) => model === SUBTITLE_MODEL),
+      settings: { studio: p.settings?.studio },
     })),
     models: items(modelsRaw).map((m) => ({
       name: m.name,

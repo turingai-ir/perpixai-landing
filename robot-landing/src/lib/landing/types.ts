@@ -11,6 +11,9 @@ export type ApiPlan = {
   is_active: boolean
   is_recommended: boolean
   is_default: boolean
+  scopes: string[]
+  allowed_models: string[]
+  settings?: unknown
 }
 
 export type ApiModel = {
@@ -29,6 +32,14 @@ export type ApiModel = {
 export type ModelInput = 'TEXT' | 'IMAGE' | 'VIDEO' | 'AUDIO'
 export type ModelKind = 'image' | 'video'
 
+/** What a plan gives in the studio. */
+export type StudioLimitKey = 'videoMinutes' | 'dailyCount' | 'dailyMinutes' | 'monthlyMinutes'
+
+export type StudioBenefits = {
+  /** null: the plan cannot make subtitles. An empty list: it can, with no limit. */
+  subtitleLimits: { key: StudioLimitKey; value: number }[] | null
+}
+
 /** What the page renders. All money is already converted: Toman for prices, "credits" (= micro-USD / 1000) for balances. */
 export type Plan = {
   /** API plan name, e.g. CREATOR_PLUS */
@@ -45,6 +56,7 @@ export type Plan = {
   durationDays: number
   recommended: boolean
   free: boolean
+  studio: StudioBenefits | null
 }
 
 export type Model = {
