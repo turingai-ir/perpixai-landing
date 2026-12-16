@@ -103,7 +103,7 @@ class Voice {
   async say(line: Line): Promise<void> {
     this.stop()
     const token = this.token
-    const buffer = this.ctx ? await this.load(line.id) : null
+    const buffer = this.ctx && !line.silent ? await this.load(line.id) : null
     if (token !== this.token) return
 
     if (buffer && this.ctx && this.analyser) {

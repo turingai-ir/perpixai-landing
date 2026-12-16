@@ -8,6 +8,7 @@ import { prefersReducedMotion } from '@/lib/motion'
 import { useOffscreenPause } from '@/lib/useOffscreenPause'
 import { StageControls } from '@/stage/controls'
 import { Choice, Choices } from './Choice'
+import { ConversationExtras } from './ConversationExtras'
 import { DemoScreen } from './DemoScreen'
 import { PhoneForm } from './PhoneForm'
 import { PixoStage } from './PixoStage'
@@ -124,7 +125,10 @@ export function Hero({ onReady, entered }: { onReady: (api: HeroApi) => void; en
               <Choice index={1} onClick={convo.toDemo}>
                 {t('hero.newcomer.demo')}
               </Choice>
-              <Choice index={2} onClick={() => (convo.browse(), scrollToId('plans'))}>
+              <Choice index={2} onClick={convo.startQuiz}>
+                {t('hero.newcomer.help')}
+              </Choice>
+              <Choice index={3} onClick={() => (convo.browse(), scrollToId('plans'))}>
                 {t('hero.newcomer.prices')}
               </Choice>
             </Choices>
@@ -156,6 +160,8 @@ export function Hero({ onReady, entered }: { onReady: (api: HeroApi) => void; en
               </Choice>
             </Choices>
           )}
+
+          {r && <ConversationExtras convo={convo} />}
 
           {(state.step === 'signup' || state.step === 'login') && !state.handoff && (
             <p className="word mt-6 text-sm text-muted-foreground">{t('hero.redirecting')}</p>

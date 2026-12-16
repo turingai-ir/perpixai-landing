@@ -6,7 +6,13 @@ import { i18n } from '@/i18n'
  * (`locales/<lang>/dialogue.json`, `lines.<id>`); `direction` is the English acting note for the voice session.
  * Missing audio is fine — the subtitle still shows and the machine "speaks" with a simulated envelope.
  */
-export type Line = { id: string; text: string; direction: string }
+export type Line = {
+  id: string
+  text: string
+  direction: string
+  /** Built from live data (prices, counts): there is no recording of it, so it is shown and "spoken" with the simulated voice. */
+  silent?: boolean
+}
 
 type LineId =
   | 'intro-1'
@@ -29,8 +35,26 @@ type LineId =
   | 'scroll-1'
   | 'nudge-1'
   | 'nudge-2'
+  | 'ask-1'
+  | 'ans-what'
+  | 'ans-image'
+  | 'ans-video'
+  | 'ans-subtitle'
+  | 'ans-price'
+  | 'ans-discount'
+  | 'ans-free'
+  | 'ans-signup'
+  | 'ans-pay'
+  | 'ans-models'
+  | 'ans-support'
+  | 'ans-demo'
+  | 'ans-unknown'
+  | 'need-kind'
+  | 'need-volume'
+  | 'offer-core'
+  | 'offer-caption'
 
-type Script = { id: LineId; direction: string }
+type Script = { id: LineId; direction: string; silent?: boolean }
 
 const script = {
   intro: [
@@ -65,19 +89,44 @@ const script = {
     { id: 'nudge-1', direction: 'Playful nudge.' },
     { id: 'nudge-2', direction: 'Cheeky.' },
   ],
+  // Ask me anything: the visitor types or taps a question, Pixo answers and always ends on a next step.
+  askOpen: [{ id: 'ask-1', direction: 'Inviting, like a shop assistant who is happy to help.', silent: true }],
+  ansWhat: [{ id: 'ans-what', direction: 'Proud, quick list of what I can do.', silent: true }],
+  ansImage: [{ id: 'ans-image', direction: 'Excited, creative.', silent: true }],
+  ansVideo: [{ id: 'ans-video', direction: 'Showman.', silent: true }],
+  ansSubtitle: [{ id: 'ans-subtitle', direction: 'Helpful, confident.', silent: true }],
+  ansPrice: [{ id: 'ans-price', direction: 'Clear and honest, not pushy.', silent: true }],
+  ansDiscount: [{ id: 'ans-discount', direction: 'Happy to share good news.', silent: true }],
+  ansFree: [{ id: 'ans-free', direction: 'Generous, reassuring.', silent: true }],
+  ansSignup: [{ id: 'ans-signup', direction: 'Reassuring, quick.', silent: true }],
+  ansPay: [{ id: 'ans-pay', direction: 'Calm, trustworthy.', silent: true }],
+  ansModels: [{ id: 'ans-models', direction: 'Proud.', silent: true }],
+  ansSupport: [{ id: 'ans-support', direction: 'Caring.', silent: true }],
+  ansDemo: [{ id: 'ans-demo', direction: 'Showman, inviting.', silent: true }],
+  ansUnknown: [{ id: 'ans-unknown', direction: 'Gentle, a little funny, offering options.', silent: true }],
+  needKind: [{ id: 'need-kind', direction: 'Curious, like a good advisor.', silent: true }],
+  needVolume: [{ id: 'need-volume', direction: 'Curious, easy.', silent: true }],
+  offerCore: [{ id: 'offer-core', direction: 'Confident recommendation, warm.', silent: true }],
+  offerCaption: [{ id: 'offer-caption', direction: 'Confident recommendation, warm.', silent: true }],
 } satisfies Record<string, Script[]>
 
 export type DialogueKey = keyof typeof script
 
 /** The line with its text in the current language. */
-const resolve = ({ id, direction }: Script): Line => ({ id, direction, text: i18n.t(`lines.${id}`, { ns: 'dialogue' }) })
+const resolve = ({ id, direction, silent }: Script, params: Record<string, string> = {}): Line => ({
+  id,
+  direction,
+  ...(silent ? { silent } : {}),
+  text: i18n.t(`lines.${id}`, { ns: 'dialogue', ...params }),
+})
 
 /** Lines of a group in the current language (read at call time, so a language switch is picked up). */
-export const lines = (key: DialogueKey): Line[] => script[key].map(resolve)
+export const lines = (key: DialogueKey): Line[] => script[key].map((line) => resolve(line))
 
-export const pick = (key: DialogueKey): Line => {
+/** One line of a group; `params` fill the {{placeholders}} of lines built from live data (prices, counts). */
+export const pick = (key: DialogueKey, params?: Record<string, string>): Line => {
   const group = script[key]
-  return resolve(group[Math.floor(Math.random() * group.length)])
+  return resolve(group[Math.floor(Math.random() * group.length)], params)
 }
 
 /** Pixo's name and title in the current language. */

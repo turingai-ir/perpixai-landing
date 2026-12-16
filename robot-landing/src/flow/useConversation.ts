@@ -3,6 +3,12 @@ import { voice } from '@/audio/voice'
 import { config } from '@/config'
 import { authDebug, loginUrl, signupUrl } from '@/lib/auth'
 import { lines, pick, type DialogueKey, type Line } from '@/content/dialogue'
+import { useLanding } from '@/lib/landing/client'
+import type { Plan, PlanKind } from '@/lib/landing/types'
+import { matchIntent, type IntentId } from '@/lib/intent'
+import { ANSWERS, UNKNOWN_CTAS, type Cta } from '@/content/intents'
+import { answerFor, offerFor, planForVolume, type Volume } from './answers'
+import { scrollToId } from '@/ui/scroll'
 import type { Demo } from '@/content/demos'
 import { normalizeIranMobile } from '@/lib/digits'
 import { visitor } from '@/lib/storage'
@@ -10,7 +16,25 @@ import { track } from '@/lib/analytics'
 import type { StageControls } from '@/stage/controls'
 import type { Mood } from '@/stage/types'
 
-export type Step = 'boot' | 'greet' | 'greetBack' | 'login' | 'newcomer' | 'phone' | 'signup' | 'demoPick' | 'computing' | 'reveal'
+export type Step =
+  | 'boot'
+  | 'greet'
+  | 'greetBack'
+  | 'login'
+  | 'newcomer'
+  | 'phone'
+  | 'signup'
+  | 'demoPick'
+  | 'computing'
+  | 'reveal'
+  /** Ask me anything: chips and a text box. */
+  | 'ask'
+  /** Pixo's answer, with next steps. */
+  | 'answer'
+  /** Plan advisor: what do you need, how much, then one plan to buy. */
+  | 'need'
+  | 'volume'
+  | 'offer'
 
 type State = {
   step: Step
@@ -22,22 +46,45 @@ type State = {
   phoneError: boolean
   /** Test mode (?authDebug=1): the URL we would have redirected to. */
   handoff: string | null
+  /** The next steps under Pixo's answer. */
+  ctas: Cta[]
+  /** The plan Pixo recommended (its buy button leads to the app's checkout). */
+  offer: Plan | null
 }
 
 /** Pixo's face for each step of the conversation. */
 const moodFor = (step: Step): Mood =>
-  step === 'computing' ? 'think' : step === 'reveal' || step === 'signup' || step === 'login' ? 'love' : step === 'boot' ? 'neutral' : 'ask'
+  step === 'computing'
+    ? 'think'
+    : step === 'reveal' || step === 'signup' || step === 'login' || step === 'offer'
+      ? 'love'
+      : step === 'boot'
+        ? 'neutral'
+        : 'ask'
 
 /** Read once per page load (StrictMode runs effects twice). */
 const RETURNING = visitor.isReturning()
 
-const initial: State = { step: 'boot', line: null, prev: null, ready: false, demo: null, phoneError: false, handoff: null }
+const ANSWER_CTAS = Object.fromEntries(Object.entries(ANSWERS).map(([id, a]) => [id, a.ctas])) as Record<IntentId, Cta[]>
+
+const initial: State = {
+  step: 'boot',
+  line: null,
+  prev: null,
+  ready: false,
+  demo: null,
+  phoneError: false,
+  handoff: null,
+  ctas: [],
+  offer: null,
+}
 
 /**
  * The landing's conversion funnel as a tiny state machine:
  * greet → member? → login | (signup | demo → reveal → signup).
  */
 export function useConversation(stage: StageControls) {
+  const landing = useLanding()
   const [state, setState] = useState<State>(initial)
   const flow = useRef(0)
   const readyTimer = useRef(0)
@@ -51,8 +98,8 @@ export function useConversation(stage: StageControls) {
   }, [])
 
   const say = useCallback(
-    async (key: DialogueKey, step: Step, extra: Partial<State> = {}) => {
-      const line = pick(key)
+    async (key: DialogueKey, step: Step, extra: Partial<State> = {}, params?: Record<string, string>) => {
+      const line = pick(key, params)
       window.clearTimeout(readyTimer.current)
       setState((s) => ({ ...s, ...extra, step, prev: s.line, line, ready: false }))
       stage.setMood(moodFor(step))
@@ -140,6 +187,78 @@ export function useConversation(stage: StageControls) {
     [begin, say, stage],
   )
 
+  /** Pixo answers what was asked, from live prices, and offers the next step. */
+  const answer = useCallback(
+    (intent: IntentId, ctas: Cta[]) => {
+      const { line, params } = answerFor(intent, landing)
+      return say(line, 'answer', { ctas, offer: null }, params)
+    },
+    [say, landing],
+  )
+
+  const openAsk = useCallback(() => {
+    begin()
+    track('choose_ask')
+    say('askOpen', 'ask', { ctas: [], offer: null })
+  }, [begin, say])
+
+  const startQuiz = useCallback(() => {
+    begin()
+    track('quiz_start')
+    say('needKind', 'need', { offer: null })
+  }, [begin, say])
+
+  const chooseKind = useCallback(
+    (kind: PlanKind) => {
+      begin()
+      track('quiz_kind', { kind })
+      const plan = kind === 'caption' ? (landing.captionPlans.find((p) => p.recommended) ?? landing.captionPlans[0]) : null
+      if (plan) {
+        const offer = offerFor(plan)
+        return void say(offer.line, 'offer', { offer: plan }, offer.params)
+      }
+      say('needVolume', 'volume')
+    },
+    [begin, say, landing],
+  )
+
+  const chooseVolume = useCallback(
+    (volume: Volume) => {
+      begin()
+      const plan = planForVolume(landing, volume)
+      track('quiz_volume', { volume, plan: plan.slug })
+      const offer = offerFor(plan)
+      say(offer.line, 'offer', { offer: plan }, offer.params)
+    },
+    [begin, say, landing],
+  )
+
+  /** A question typed to Pixo or tapped as a chip. Only the intent is tracked, never the typed text. */
+  const ask = useCallback(
+    (input: string | IntentId, typed = true) => {
+      const intent = typed ? matchIntent(input) : (input as IntentId)
+      track('ask', { intent: intent ?? 'unknown', typed })
+      if (intent === 'login') return toLogin()
+      if (intent === 'quiz') return startQuiz()
+      if (intent === 'demo') return toDemo()
+      begin()
+      if (!intent) return void say('ansUnknown', 'answer', { ctas: UNKNOWN_CTAS, offer: null })
+      void answer(intent, ANSWER_CTAS[intent])
+    },
+    [begin, say, answer, toLogin, startQuiz, toDemo],
+  )
+
+  /** Scroll to the plans, on the tab for this kind. */
+  const showPlans = useCallback(
+    (kind: PlanKind = 'core') => {
+      begin()
+      track('show_plans', { kind })
+      window.dispatchEvent(new CustomEvent('perpix:plans-kind', { detail: kind }))
+      scrollToId('plans')
+    },
+    [begin],
+  )
+
   const back = useCallback(() => {
     begin()
     stage.setComputing(false)
@@ -161,7 +280,7 @@ export function useConversation(stage: StageControls) {
   useEffect(() => {
     const id = window.setInterval(() => {
       const idle = (performance.now() - lastAction.current) / 1000
-      const deciding = ['greet', 'newcomer', 'demoPick', 'reveal'].includes(state.step)
+      const deciding = ['greet', 'newcomer', 'demoPick', 'reveal', 'ask', 'answer', 'need', 'volume', 'offer'].includes(state.step)
       if (deciding && !nudged.current && !voice.speaking && idle > config.nudgeAfter) {
         nudged.current = true
         say('nudge', state.step)
@@ -170,5 +289,23 @@ export function useConversation(stage: StageControls) {
     return () => window.clearInterval(id)
   }, [say, state.step])
 
-  return { state, start, replay, toLogin, asNewcomer, toPhone, submitPhone, toDemo, runDemo, back, browse }
+  return {
+    state,
+    start,
+    replay,
+    toLogin,
+    asNewcomer,
+    toPhone,
+    submitPhone,
+    toDemo,
+    runDemo,
+    back,
+    browse,
+    openAsk,
+    ask,
+    startQuiz,
+    chooseKind,
+    chooseVolume,
+    showPlans,
+  }
 }

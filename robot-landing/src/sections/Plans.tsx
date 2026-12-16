@@ -33,6 +33,12 @@ export function Plans({ onChoose }: { onChoose: (planSlug: string) => void }) {
   const root = useRef<HTMLElement>(null)
   const [kind, setKind] = useState<PlanKind>('core')
   const hasCaption = landing.captionPlans.length > 0
+  // Pixo's "show me the plans" buttons pick the tab.
+  useEffect(() => {
+    const onKind = (e: Event) => setKind((e as CustomEvent<PlanKind>).detail === 'caption' && hasCaption ? 'caption' : 'core')
+    window.addEventListener('perpix:plans-kind', onKind)
+    return () => window.removeEventListener('perpix:plans-kind', onKind)
+  }, [hasCaption])
   // The two lists have different heights: the scroll scenes below must measure again.
   useEffect(() => ScrollTrigger.refresh(), [kind])
   useOffscreenPause(root)

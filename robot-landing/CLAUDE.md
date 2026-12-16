@@ -152,3 +152,9 @@ scenes start at `lg` (1024), not `md`; `md:` is only for spacing/type bumps. Two
 
 - "Buy" on a plan is a link (`ui/BuyLink.tsx`) to `<app>/auth/login?returnTo=/checkout?plan=<API name>&kind=core|caption` (`checkoutUrl` in `lib/auth.ts`). The app's sign-in keeps `returnTo` through sign-up/OTP, then `/checkout` shows the plan and sends the user to the payment gateway. The free plan keeps the Pixo sign-up flow.
 - Clarity: `NEXT_PUBLIC_CLARITY_PROJECT_ID` (build arg), loaded on idle by `lib/clarity.ts`; every `track()` event is also sent to Clarity as `perpix_<event>`. The phone input is masked (`data-clarity-mask`). Use the same project id as the app to follow a visit across both.
+
+## Ask Pixo (goal-driven conversation)
+
+- Beyond sign-up and the demos, Pixo answers questions and recommends one plan. `lib/intent.ts` turns typed text into an intent (Persian normaliser + keyword table, weighted so "قیمت زیرنویس" is about subtitles; test: `node --no-warnings scripts/test-intent.mjs`). Typed text never leaves the browser or reaches analytics (only the intent id).
+- `content/intents.ts`: each intent's line and next-step buttons (the first sells). `flow/answers.ts` fills the lines from the live plans (prices, counts, discount, free tokens) and falls back when the API lacks the data. The plan advisor (need → volume → offer) ends on that plan's buy link (`cta_buy`, `from: pixo-offer`).
+- Lines built from live data are `silent: true` in `content/dialogue.ts`: no recording exists, Pixo "speaks" them with the simulated voice. Recorded lines keep their `public/audio/<lang>/<id>.mp3`; if you change a recorded line's text, re-record it.
