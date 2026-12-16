@@ -1,111 +1,112 @@
 {
-  "fetchedAt": "2026-12-12T17:10:36.506Z",
+  "fetchedAt": "2026-12-16T20:10:41.786Z",
   "plans": [
     {
+      "kind": "core",
       "name": "BUSINESS",
       "display_name": "سازمانی",
       "description": "مناسب برای سازمان ها و کاربران حرفه ای و پر مصرف",
-      "base_price_irr": 176520000,
-      "discounted_price_irr": 166223000,
+      "base_price_irr": 176040000,
+      "discounted_price_irr": 165771000,
       "duration_days": 365,
       "balance_gift_amount_usdmicro": 50000000,
       "is_active": true,
       "is_recommended": false,
       "is_default": false,
-      "scopes": [
-        "studio:read",
-        "studio:write"
-      ],
+      "scopes": [],
       "allowed_models": [
         "GOOGLE_GEMINI_3_5_TRANSCRIBE"
       ],
       "settings": {
         "studio": {
-          "caption_preset_limit": 5,
-          "transcript_daily_limit": 20,
-          "transcript_max_duration_seconds": 600
+          "caption_preset_limit": 0,
+          "transcript_daily_limit": 0,
+          "transcript_max_duration_seconds": 0,
+          "transcript_daily_minutes_limit": 10,
+          "transcript_monthly_minutes_limit": 0
         }
       }
     },
     {
+      "kind": "core",
       "name": "CREATOR_PLUS",
       "display_name": "حرفه‌ای",
       "description": "مناسب برای ساخت عکس و مدل های ویدیو های حرفه ای",
-      "base_price_irr": 35304000,
-      "discounted_price_irr": 33833000,
+      "base_price_irr": 35208000,
+      "discounted_price_irr": 33741000,
       "duration_days": 365,
       "balance_gift_amount_usdmicro": 10000000,
       "is_active": true,
       "is_recommended": true,
       "is_default": false,
-      "scopes": [
-        "studio:read",
-        "studio:write"
-      ],
+      "scopes": [],
       "allowed_models": [
         "GOOGLE_GEMINI_3_5_TRANSCRIBE"
       ],
       "settings": {
         "studio": {
-          "caption_preset_limit": 5,
-          "transcript_daily_limit": 20,
-          "transcript_max_duration_seconds": 600
+          "caption_preset_limit": 0,
+          "transcript_daily_limit": 0,
+          "transcript_max_duration_seconds": 0,
+          "transcript_daily_minutes_limit": 10,
+          "transcript_monthly_minutes_limit": 0
         }
       }
     },
     {
+      "kind": "core",
       "name": "CREATOR",
       "display_name": "سازنده",
       "description": "مناسب برای ساخت عکس و مدل های ویدیویی متوسط",
-      "base_price_irr": 18240400,
-      "discounted_price_irr": 17210700,
+      "base_price_irr": 18190800,
+      "discounted_price_irr": 17163900,
       "duration_days": 365,
       "balance_gift_amount_usdmicro": 5000000,
       "is_active": true,
       "is_recommended": false,
       "is_default": false,
-      "scopes": [
-        "studio:read",
-        "studio:write"
-      ],
+      "scopes": [],
       "allowed_models": [
         "GOOGLE_GEMINI_3_5_TRANSCRIBE"
       ],
       "settings": {
         "studio": {
           "caption_preset_limit": 5,
-          "transcript_daily_limit": 20,
-          "transcript_max_duration_seconds": 600
+          "transcript_daily_limit": 0,
+          "transcript_max_duration_seconds": 0,
+          "transcript_daily_minutes_limit": 10,
+          "transcript_monthly_minutes_limit": 0
         }
       }
     },
     {
+      "kind": "core",
       "name": "LOW_USAGE",
-      "display_name": "اقتصادی",
-      "description": "مناسب استفاده برای ساخت عکس و مدل های ویدیویی کم مصرف",
-      "base_price_irr": 7355000,
-      "discounted_price_irr": 7060800,
+      "display_name": "کم مصرف",
+      "description": "مناسب برای تولید عکس",
+      "base_price_irr": 7335000,
+      "discounted_price_irr": 6454800,
       "duration_days": 365,
       "balance_gift_amount_usdmicro": 2000000,
       "is_active": true,
       "is_recommended": false,
       "is_default": false,
-      "scopes": [
-        "studio:read",
-        "studio:write"
-      ],
+      "scopes": [],
       "allowed_models": [
         "GOOGLE_GEMINI_3_5_TRANSCRIBE"
       ],
       "settings": {
         "studio": {
           "caption_preset_limit": 5,
-          "transcript_daily_limit": 20,
-          "transcript_max_duration_seconds": 600
+          "transcript_daily_limit": 0,
+          "transcript_max_duration_seconds": 0,
+          "transcript_daily_minutes_limit": 10,
+          "transcript_monthly_minutes_limit": 0
         }
       }
     },
     {
+      "kind": "core",
       "name": "BASIC",
       "display_name": "رایگان",
       "description": "\"شروع رایگان برای امتحان ساخت تصویر\"",
@@ -116,18 +117,73 @@
       "is_active": true,
       "is_recommended": false,
       "is_default": true,
-      "scopes": [
-        "studio:read",
-        "studio:write"
-      ],
+      "scopes": [],
       "allowed_models": [
         "GOOGLE_GEMINI_3_5_TRANSCRIBE"
       ],
       "settings": {
         "studio": {
+          "caption_preset_limit": 1,
+          "transcript_daily_limit": 1,
+          "transcript_max_duration_seconds": 60,
+          "transcript_daily_minutes_limit": 1,
+          "transcript_monthly_minutes_limit": 1
+        }
+      }
+    }
+  ],
+  "captionPlans": [
+    {
+      "kind": "caption",
+      "name": "caption-LOW_USAGE",
+      "display_name": "کپشن زیرنویس",
+      "description": "مناسب برای تولید محتوا، تولید هوشمند کپشن زیرنویس با AI و دسترسی به تمامی مدل ها",
+      "base_price_irr": 5868000,
+      "discounted_price_irr": 2934000,
+      "duration_days": 30,
+      "balance_gift_amount_usdmicro": 0,
+      "is_active": true,
+      "is_recommended": true,
+      "is_default": false,
+      "scopes": [
+        "studio:read",
+        "studio:write"
+      ],
+      "allowed_models": [],
+      "settings": {
+        "studio": {
           "caption_preset_limit": 5,
-          "transcript_daily_limit": 20,
-          "transcript_max_duration_seconds": 600
+          "transcript_daily_limit": 0,
+          "transcript_max_duration_seconds": 0,
+          "transcript_daily_minutes_limit": 10,
+          "transcript_monthly_minutes_limit": 0
+        }
+      }
+    },
+    {
+      "kind": "caption",
+      "name": "caption-BASIC",
+      "display_name": "رایگان",
+      "description": "\"شروع رایگان برای امتحان ساخت تصویر\"",
+      "base_price_irr": 0,
+      "discounted_price_irr": 0,
+      "duration_days": 365,
+      "balance_gift_amount_usdmicro": 0,
+      "is_active": true,
+      "is_recommended": false,
+      "is_default": true,
+      "scopes": [
+        "studio:read",
+        "studio:write"
+      ],
+      "allowed_models": [],
+      "settings": {
+        "studio": {
+          "caption_preset_limit": 1,
+          "transcript_daily_limit": 1,
+          "transcript_max_duration_seconds": 60,
+          "transcript_daily_minutes_limit": 1,
+          "transcript_monthly_minutes_limit": 1
         }
       }
     }
@@ -472,6 +528,21 @@
       ],
       "min_cost": 184000,
       "max_cost": 2400000
+    },
+    {
+      "name": "GOOGLE_GEMINI_TRANSCRIBE_1",
+      "model_owner": "GOOGLE",
+      "display_name": "Google Gemini Transcribe 1",
+      "description": "مدل اختصاصی Google AI Studio برای تبدیل گفتار فارسی و چندزبانه به متن و ساخت زیرنویس (SRT و WebVTT با زمان هر کلمه)، با تفکیک گوینده؛ ورودی فایل صوتی یا ویدیو.",
+      "supported_inputs": [
+        "AUDIO",
+        "VIDEO"
+      ],
+      "supported_outputs": [
+        "TEXT"
+      ],
+      "min_cost": 182,
+      "max_cost": 327600
     }
   ]
 }

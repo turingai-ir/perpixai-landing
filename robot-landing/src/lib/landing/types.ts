@@ -1,12 +1,16 @@
 /** Raw shapes of the Perpix API (only the fields the landing reads). */
+export type PlanKind = 'core' | 'caption'
+
 export type ApiPlan = {
+  /** core = content generation (images, videos, wallet charge); caption = the monthly subtitle plan */
+  kind: PlanKind
   name: string
   display_name: string
   description: string
   base_price_irr: number
   discounted_price_irr: number
   duration_days: number
-  /** micro-USD of wallet credit that comes with the plan */
+  /** micro-USD of initial wallet charge that comes with the plan (null/absent on subtitle plans) */
   balance_gift_amount_usdmicro: number
   is_active: boolean
   is_recommended: boolean
@@ -42,6 +46,7 @@ export type StudioBenefits = {
 
 /** What the page renders. All money is already converted: Toman for prices, "credits" (= micro-USD / 1000) for balances. */
 export type Plan = {
+  kind: PlanKind
   /** API plan name, e.g. CREATOR_PLUS */
   id: string
   /** stable id used by analytics: economy | creator | pro | free (falls back to the API name) */
@@ -75,6 +80,10 @@ export type LandingData = {
   plans: Plan[]
   /** the default (price 0) plan, if the API has one */
   freePlan: Plan | null
+  /** paid subtitle plans, cheapest first (empty when the API has none: the section is then hidden) */
+  captionPlans: Plan[]
+  /** the default subtitle plan, if there is one */
+  captionFree: Plan | null
   /** images first, then videos; cheapest first inside each group */
   models: Model[]
   /** 'snapshot' = baked at build time; 'live' = refreshed in the browser from the API proxy */

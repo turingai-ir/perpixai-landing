@@ -42,7 +42,7 @@ returning member → login, newcomer → inline phone sign-up, or a "magic show"
 - `src/ui/`: Preloader (leader + gate), FilmFx (grain/vignette), Hero (canvas + conversation, letterbox intro, static `pixo.webp` fallback), Subtitle, Choice, PhoneForm,
   DemoScreen, Header, StickyCta, `SplitHeading` (accessible word reveal), `LazyVideo` (plays only in view), `Icon` (Solar subset)
 - `src/sections/`: Film (pinned prompt→film scrub), Reel (horizontal film strip of the demo clips), Tools, Plans
-  (live prices and gift credits from the API, same content as the app's plan cards; chrome copy in `home.json`), Models (the cast: every model with what it makes and its starting price; filter + show-all), Faq, Finale, Footer. Page choreography lives in `App.tsx`
+  (live prices and initial wallet charge from the API, content plans plus the separate monthly subtitle plans (`?kind=caption`), same content as the app's plan cards; chrome copy in `home.json`), Models (the cast: every model with what it makes and its starting price; filter + show-all), Faq, Finale, Footer. Page choreography lives in `App.tsx`
 - `/contact/` (`sections/Contact.tsx`, `contact.json`: address, phone, Telegram support) and `/terms/` + `/privacy/`: standalone pages sharing `ui/PageHeader.tsx`. The legal pages, one component (`sections/LegalPage.tsx`, copy in `terms.json` / `privacy.json`, same shape). Their copy is verbatim from the legal text: do not reword it. `terms`/`privacy` are typed by hand in `i18n/resources.ts` (the inferred JSON type hits TS2589).
 - `docs/ASSETS.md`: video prompts and voice-line script for the content team
 - `docs/BACKEND-HANDOFF.md`: the phone-prefill request sent to the app team (`?phone=09xxxxxxxxx` on `/auth/login`)
@@ -84,7 +84,7 @@ Prices, credits, durations, plan descriptions and the models come from the Perpi
   400), so the browser cannot call it. nginx serves `/api/landing/plans|models` (`nginx.conf` + `landing-proxy.conf`): cached 5 min,
   stale on API errors, GET only, nothing forwarded from the visitor. Local `pnpm dev` has no proxy, so it shows the baked data.
   Alternative without nginx: have the backend allow `perpixai.ir` for these two public GETs.
-- **Units:** API prices are IRR (÷10 → Toman). Credits = micro-USD ÷ 1000 (plan `balance_gift_amount_usdmicro`, model `min_cost`).
+- **Units:** API prices are IRR (÷10 → Toman). Credits = micro-USD ÷ 1000 (plan `balance_gift_amount_usdmicro`, shown as "شارژ اولیه", model `min_cost`).
   Show only what the API states: no derived promises (an earlier "about N images or videos" estimate was removed on purpose).
 - Analytics keep the legacy plan ids (`economy | creator | pro`, `free`) via `LEGACY_SLUGS`.
 - **Prices in the HTML and JSON-LD are as of the last build**: rebuild/redeploy on a schedule (or when plans change) so crawlers and

@@ -27,26 +27,34 @@ const get = async (path) => {
   return res.json()
 }
 const items = (v) => (Array.isArray(v) ? v : (v?.items ?? []))
-const same = (a, b) => JSON.stringify([a.plans, a.models]) === JSON.stringify([b.plans, b.models])
+const same = (a, b) => JSON.stringify([a.plans, a.captionPlans, a.models]) === JSON.stringify([b.plans, b.captionPlans, b.models])
+
+const planFields = (p) => ({
+  kind: p.kind,
+  name: p.name,
+  display_name: p.display_name,
+  description: p.description,
+  base_price_irr: p.base_price_irr,
+  discounted_price_irr: p.discounted_price_irr,
+  duration_days: p.duration_days,
+  balance_gift_amount_usdmicro: p.balance_gift_amount_usdmicro ?? 0,
+  is_active: p.is_active,
+  is_recommended: p.is_recommended,
+  is_default: p.is_default,
+  scopes: (p.scopes ?? []).filter((scope) => scope.startsWith('studio:')),
+  allowed_models: (p.allowed_models ?? []).filter((model) => model === SUBTITLE_MODEL),
+  settings: { studio: p.settings?.studio },
+})
 
 try {
-  const [plansRaw, modelsRaw] = await Promise.all([get('/api/v1/user/subscription/plans'), get('/api/v1/ai-registry/models')])
+  const [plansRaw, modelsRaw, captionRaw] = await Promise.all([
+    get('/api/v1/user/subscription/plans?kind=core'),
+    get('/api/v1/ai-registry/models'),
+    get('/api/v1/user/subscription/plans?kind=caption'),
+  ])
   const next = {
-    plans: items(plansRaw).map((p) => ({
-      name: p.name,
-      display_name: p.display_name,
-      description: p.description,
-      base_price_irr: p.base_price_irr,
-      discounted_price_irr: p.discounted_price_irr,
-      duration_days: p.duration_days,
-      balance_gift_amount_usdmicro: p.balance_gift_amount_usdmicro,
-      is_active: p.is_active,
-      is_recommended: p.is_recommended,
-      is_default: p.is_default,
-      scopes: (p.scopes ?? []).filter((scope) => scope.startsWith('studio:')),
-      allowed_models: (p.allowed_models ?? []).filter((model) => model === SUBTITLE_MODEL),
-      settings: { studio: p.settings?.studio },
-    })),
+    plans: items(plansRaw).map(planFields),
+    captionPlans: items(captionRaw).map(planFields),
     models: items(modelsRaw).map((m) => ({
       name: m.name,
       model_owner: m.model_owner,
@@ -58,7 +66,7 @@ try {
       max_cost: m.max_cost,
     })),
   }
-  const parsed = parseLanding(next.plans, next.models, 'snapshot')
+  const parsed = parseLanding(next.plans, next.models, next.captionPlans, 'snapshot')
   if (!parsed) throw new Error('the API answered with a shape the landing cannot read')
 
   const current = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null

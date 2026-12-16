@@ -22,7 +22,7 @@ export function LandingProvider({ initial, children }: { initial: LandingData; c
     const timer = window.setTimeout(() => controller.abort(), 6000)
     fetchRawLanding(proxyEndpoints(config.landingApiUrl), controller.signal)
       .then((raw) => {
-        const next = parseLanding(raw.plans, raw.models, 'live')
+        const next = parseLanding(raw.plans, raw.models, raw.captionPlans, 'live')
         if (next && !sameLanding(next, initial)) setData(next)
         else if (next) setData((current) => (current.source === 'live' ? current : { ...current, source: 'live' }))
       })

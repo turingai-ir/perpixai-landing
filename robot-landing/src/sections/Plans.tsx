@@ -7,6 +7,7 @@ import { durationLabels, primaryDuration } from '@/lib/landing/format'
 import { useLanding } from '@/lib/landing/client'
 import { Icon } from '@/ui/Icon'
 import { PlanStudio } from '@/ui/PlanStudio'
+import { CaptionPlans } from '@/sections/CaptionPlans'
 import { SplitHeading } from '@/ui/SplitHeading'
 
 /** Desktop columns follow the number of paid plans the API returns (Tailwind needs the class names spelled out). */
@@ -143,6 +144,8 @@ export function Plans({ onChoose }: { onChoose: (planSlug: string) => void }) {
         )}
 
         <p className="mt-10 text-center text-muted-foreground">{t('plans.note', { noun: main.noun })}</p>
+
+        <CaptionPlans onChoose={onChoose} />
       </div>
     </section>
   )

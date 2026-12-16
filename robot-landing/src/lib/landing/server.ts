@@ -10,7 +10,7 @@ let cached: LandingData | undefined
  */
 export function getLandingData(): LandingData {
   if (!cached) {
-    const data = parseLanding(snapshot.plans, snapshot.models, 'snapshot', snapshot.fetchedAt)
+    const data = parseLanding(snapshot.plans, snapshot.models, snapshot.captionPlans, 'snapshot', snapshot.fetchedAt)
     if (!data) throw new Error('[landing-data] src/data/landing-snapshot.json is invalid: run `pnpm snapshot:landing`')
     cached = data
     console.info(`[landing-data] ${data.plans.length} paid plans, ${data.models.length} models (snapshot from ${snapshot.fetchedAt})`)

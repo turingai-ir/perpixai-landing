@@ -1,4 +1,4 @@
-import type { ApiModel, ApiPlan, LandingData, Model, ModelInput, ModelKind, Plan, StudioBenefits, StudioLimitKey } from './types'
+import type { ApiModel, ApiPlan, LandingData, Model, ModelInput, ModelKind, Plan, PlanKind, StudioBenefits, StudioLimitKey } from './types'
 
 /** The model subtitles are made with; a plan without it cannot make any, whatever its limits say. */
 export const SUBTITLE_MODEL = 'GOOGLE_GEMINI_3_5_TRANSCRIBE'
@@ -34,10 +34,13 @@ const list = (v: unknown): unknown[] | null => (Array.isArray(v) ? v : isObj(v) 
 
 const limit = (v: unknown) => (typeof v === 'number' && v > 0 ? v : 0)
 
-/** null when the plan has no studio. A limit of 0 (or none) is no limit. */
-export function studioBenefits(scopes: string[], allowedModels: string[], settings: unknown): StudioBenefits | null {
+/**
+ * null when the plan has no studio. A limit of 0 (or none) is no limit.
+ * A subtitle plan is the subtitles product itself, so it needs no model in its list; a content plan only shows the studio when it has one.
+ */
+export function studioBenefits(kind: PlanKind, scopes: string[], allowedModels: string[], settings: unknown): StudioBenefits | null {
   if (!STUDIO_SCOPES.every((scope) => scopes.includes(scope))) return null
-  if (!allowedModels.includes(SUBTITLE_MODEL)) return { subtitleLimits: null }
+  if (kind === 'core' && !allowedModels.includes(SUBTITLE_MODEL)) return { subtitleLimits: null }
   const studio = isObj(settings) && isObj(settings.studio) ? settings.studio : {}
   const limits: [StudioLimitKey, number][] = [
     ['videoMinutes', Math.ceil(limit(studio.transcript_max_duration_seconds) / 60)],
@@ -55,16 +58,16 @@ function readPlan(v: unknown): ApiPlan | null {
   const base = num(v.base_price_irr)
   const disc = num(v.discounted_price_irr)
   const days = num(v.duration_days)
-  const gift = num(v.balance_gift_amount_usdmicro)
-  if (!name || !display || base === null || disc === null || days === null || gift === null) return null
+  if (!name || !display || base === null || disc === null || days === null) return null
   return {
+    kind: v.kind === 'caption' ? 'caption' : 'core',
     name,
     display_name: display,
     description: typeof v.description === 'string' ? v.description.trim().replace(/^"|"$/g, '').trim() : '',
     base_price_irr: base,
     discounted_price_irr: disc,
     duration_days: days,
-    balance_gift_amount_usdmicro: gift,
+    balance_gift_amount_usdmicro: num(v.balance_gift_amount_usdmicro) ?? 0,
     is_active: v.is_active !== false,
     is_recommended: v.is_recommended === true,
     is_default: v.is_default === true,
@@ -106,10 +109,12 @@ const INPUTS: ModelInput[] = ['TEXT', 'IMAGE', 'VIDEO', 'AUDIO']
 export function parseLanding(
   rawPlans: unknown,
   rawModels: unknown,
+  rawCaptionPlans: unknown,
   source: LandingData['source'],
   fetchedAt = new Date().toISOString(),
 ): LandingData | null {
-  const apiPlans = (list(rawPlans) ?? []).map(readPlan).filter((p): p is ApiPlan => p !== null && p.is_active)
+  const readPlans = (raw: unknown) => (list(raw) ?? []).map(readPlan).filter((p): p is ApiPlan => p !== null && p.is_active)
+  const apiPlans = readPlans(rawPlans)
   const apiModels = (list(rawModels) ?? []).map(readModel).filter((m): m is ApiModel => m !== null)
   if (!apiModels.length) return null
 
@@ -118,8 +123,9 @@ export function parseLanding(
     const wasToman = Math.round(p.base_price_irr / 10)
     const discounted = wasToman > priceToman
     return {
+      kind: p.kind,
       id: p.name,
-      slug: LEGACY_SLUGS[p.name] ?? p.name.toLowerCase(),
+      slug: LEGACY_SLUGS[p.name] ?? p.name.toLowerCase().replace(/_/g, '-'),
       name: p.display_name,
       tagline: p.description,
       priceToman,
@@ -128,13 +134,19 @@ export function parseLanding(
       durationDays: p.duration_days,
       recommended: p.is_recommended,
       free: priceToman === 0,
-      studio: studioBenefits(p.scopes, p.allowed_models, p.settings),
+      studio: studioBenefits(p.kind, p.scopes, p.allowed_models, p.settings),
     }
   }
-  const all = apiPlans.map(toPlan)
+  const all = apiPlans.filter((p) => p.kind === 'core').map(toPlan)
   const plans = all.filter((p) => !p.free).sort((a, b) => a.priceToman - b.priceToman)
   if (!plans.length) return null
   const freePlan = all.find((p) => p.free) ?? null
+
+  const captions = readPlans(rawCaptionPlans)
+    .filter((p) => p.kind === 'caption')
+    .map(toPlan)
+  const captionPlans = captions.filter((p) => !p.free).sort((a, b) => a.priceToman - b.priceToman)
+  const captionFree = captions.find((p) => p.free) ?? null
 
   const models: Model[] = apiModels
     .map((m) => ({
@@ -148,9 +160,10 @@ export function parseLanding(
     }))
     .sort((a, b) => (a.kind === b.kind ? a.minCredits - b.minCredits : a.kind === 'image' ? -1 : 1))
 
-  return { plans, freePlan, models, source, fetchedAt }
+  return { plans, freePlan, captionPlans, captionFree, models, source, fetchedAt }
 }
 
 /** Same plans and models (ignores source/fetchedAt): used to skip a pointless re-render after the runtime refresh. */
 export const sameLanding = (a: LandingData, b: LandingData) =>
-  JSON.stringify([a.plans, a.freePlan, a.models]) === JSON.stringify([b.plans, b.freePlan, b.models])
+  JSON.stringify([a.plans, a.freePlan, a.captionPlans, a.captionFree, a.models]) ===
+  JSON.stringify([b.plans, b.freePlan, b.captionPlans, b.captionFree, b.models])
