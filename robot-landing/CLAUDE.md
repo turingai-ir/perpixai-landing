@@ -147,3 +147,8 @@ scenes start at `lg` (1024), not `md`; `md:` is only for spacing/type bumps. Two
 - Demo clips: `public/demo/<id>.{webm,mp4,jpg}` (720p, no audio); set `ready: true` in `demos.ts`.
 - Voice lines: run `scripts/prepare-voice.sh <file> <line-id>` before committing an ElevenLabs export.
 - Skills for this work are in `.claude/skills` (see its README).
+
+## Buying a plan (landing → app)
+
+- "Buy" on a plan is a link (`ui/BuyLink.tsx`) to `<app>/auth/login?returnTo=/checkout?plan=<API name>&kind=core|caption` (`checkoutUrl` in `lib/auth.ts`). The app's sign-in keeps `returnTo` through sign-up/OTP, then `/checkout` shows the plan and sends the user to the payment gateway. The free plan keeps the Pixo sign-up flow.
+- Clarity: `NEXT_PUBLIC_CLARITY_PROJECT_ID` (build arg), loaded on idle by `lib/clarity.ts`; every `track()` event is also sent to Clarity as `perpix_<event>`. The phone input is masked (`data-clarity-mask`). Use the same project id as the app to follow a visit across both.

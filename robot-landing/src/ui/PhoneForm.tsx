@@ -29,6 +29,7 @@ export function PhoneForm({ onSubmit, error }: { onSubmit: (v: string) => void; 
           type="tel"
           inputMode="numeric"
           autoComplete="tel"
+          data-clarity-mask="true"
           dir="ltr"
           placeholder={t('phone.placeholder')}
           value={value}

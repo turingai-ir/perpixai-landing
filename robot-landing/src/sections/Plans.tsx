@@ -6,6 +6,7 @@ import { formatNumber } from '@/i18n/format'
 import { durationLabels, primaryDuration } from '@/lib/landing/format'
 import { useLanding } from '@/lib/landing/client'
 import { Icon } from '@/ui/Icon'
+import { BuyLink } from '@/ui/BuyLink'
 import { PlanStudio } from '@/ui/PlanStudio'
 import { CaptionPlans } from '@/sections/CaptionPlans'
 import { SplitHeading } from '@/ui/SplitHeading'
@@ -105,18 +106,17 @@ export function Plans({ onChoose }: { onChoose: (planSlug: string) => void }) {
                     <Icon name="gift" className="size-5" />
                     {t('plans.tokens', { tokens: formatNumber(p.credits) })}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => onChoose(p.slug)}
+                  <BuyLink
+                    plan={p}
                     className={clsx(
-                      'cursor-pointer rounded-full px-5 py-3 text-sm font-bold transition duration-300 hover:-translate-y-0.5 pointer-coarse:min-h-11',
+                      'cursor-pointer rounded-full px-5 py-3 text-center text-sm font-bold transition duration-300 hover:-translate-y-0.5 pointer-coarse:min-h-11',
                       p.recommended
                         ? 'bg-brand text-primary-foreground shadow-cta'
                         : 'border border-foreground/25 text-foreground hover:border-foreground/50 hover:bg-white/5',
                     )}
                   >
                     {t('plans.choose', { name: p.name })}
-                  </button>
+                  </BuyLink>
                 </div>
               </article>
             </li>
@@ -145,7 +145,7 @@ export function Plans({ onChoose }: { onChoose: (planSlug: string) => void }) {
 
         <p className="mt-10 text-center text-muted-foreground">{t('plans.note', { noun: main.noun })}</p>
 
-        <CaptionPlans onChoose={onChoose} />
+        <CaptionPlans />
       </div>
     </section>
   )

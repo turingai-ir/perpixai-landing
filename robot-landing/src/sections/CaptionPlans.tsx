@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { formatNumber } from '@/i18n/format'
 import { durationLabels } from '@/lib/landing/format'
 import { useLanding } from '@/lib/landing/client'
+import { BuyLink } from '@/ui/BuyLink'
 import type { Plan } from '@/lib/landing/types'
 
 /** The limits of a subtitle plan, one line each. */
@@ -23,7 +24,7 @@ function Limits({ plan }: { plan: Plan }) {
 }
 
 /** The subtitle plans: a second product next to the content plans, bought and renewed on its own. Hidden when the API has none. */
-export function CaptionPlans({ onChoose }: { onChoose: (planSlug: string) => void }) {
+export function CaptionPlans() {
   const { t } = useTranslation('home')
   const { t: tu } = useTranslation()
   const { captionPlans, captionFree } = useLanding()
@@ -75,18 +76,17 @@ export function CaptionPlans({ onChoose }: { onChoose: (planSlug: string) => voi
               <div className="mt-5 flex-1 border-t border-foreground/10 pt-4 text-sm leading-7">
                 <Limits plan={p} />
               </div>
-              <button
-                type="button"
-                onClick={() => onChoose(p.slug)}
+              <BuyLink
+                plan={p}
                 className={clsx(
-                  'mt-5 cursor-pointer rounded-full px-5 py-3 text-sm font-bold transition duration-300 hover:-translate-y-0.5 pointer-coarse:min-h-11',
+                  'mt-5 cursor-pointer rounded-full px-5 py-3 text-center text-sm font-bold transition duration-300 hover:-translate-y-0.5 pointer-coarse:min-h-11',
                   p.recommended
                     ? 'bg-brand text-primary-foreground shadow-cta'
                     : 'border border-foreground/25 text-foreground hover:border-foreground/50 hover:bg-white/5',
                 )}
               >
                 {t('plans.caption.choose', { name: p.name })}
-              </button>
+              </BuyLink>
             </article>
           </li>
         ))}
@@ -95,7 +95,9 @@ export function CaptionPlans({ onChoose }: { onChoose: (planSlug: string) => voi
       {captionFree?.studio?.subtitleLimits && (
         <p className="mt-6 text-center text-sm text-muted-foreground">
           {t('plans.caption.free', {
-            limits: captionFree.studio.subtitleLimits.map(({ key, value }) => t(`plans.studio.${key}`, { value: formatNumber(value) })).join('، '),
+            limits: captionFree.studio.subtitleLimits
+              .map(({ key, value }) => t(`plans.studio.${key}`, { value: formatNumber(value) }))
+              .join('، '),
           })}
         </p>
       )}

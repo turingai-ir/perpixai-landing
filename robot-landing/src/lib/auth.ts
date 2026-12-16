@@ -37,3 +37,14 @@ export function signupUrl(phone: string) {
   url.searchParams.set(o.param ?? config.phone.param, formatPhone(phone, o.format ?? config.phone.format))
   return url.toString()
 }
+
+/**
+ * Where "buy" on a plan goes: the app's sign-in page with the chosen plan in `returnTo`. A new visitor signs up and lands on the
+ * app's /checkout for that plan (then the payment gateway); a signed-in one goes straight there. The destination is always the
+ * app's own auth page, only the plan name and kind (API values, never visitor input) are added.
+ */
+export function checkoutUrl(plan: { id: string; kind: 'core' | 'caption' }) {
+  const url = new URL(config.authUrl)
+  url.searchParams.set('returnTo', `/checkout?plan=${encodeURIComponent(plan.id)}&kind=${plan.kind}`)
+  return url.toString()
+}

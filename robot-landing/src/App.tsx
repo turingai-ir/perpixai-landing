@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Lenis from 'lenis'
 import { gsap } from 'gsap'
@@ -27,6 +27,7 @@ import { Footer } from '@/sections/Footer'
 import { scrollToId, setLenis } from '@/ui/scroll'
 import { prefersReducedMotion } from '@/lib/motion'
 import { track } from '@/lib/analytics'
+import { startClarity } from '@/lib/clarity'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
@@ -79,6 +80,8 @@ export function App({ landing }: { landing: LandingData }) {
     setEntered(false)
     setRun((r) => r + 1)
   }
+
+  useEffect(startClarity, [])
 
   // Every sign-up button brings people back to Pixo's inline phone field.
   const signup = (from: string, extra: Record<string, unknown> = {}) => {

@@ -16,6 +16,7 @@ services:
         NEXT_PUBLIC_PERPIX_APP_URL: ${NEXT_PUBLIC_PERPIX_APP_URL:-https://app.perpixai.ir}
         NEXT_PUBLIC_PHONE_PARAM: ${NEXT_PUBLIC_PHONE_PARAM:-phone}
         NEXT_PUBLIC_PHONE_FORMAT: ${NEXT_PUBLIC_PHONE_FORMAT:-local}
+        NEXT_PUBLIC_CLARITY_PROJECT_ID: ${NEXT_PUBLIC_CLARITY_PROJECT_ID:-}
         LANDING_API_URL: ${LANDING_API_URL:-https://api.perpixai.ir}
         # Strict by default: a release build fails instead of silently baking stale prices. Set to 0 only for a build without egress.
         LANDING_DATA_STRICT: ${LANDING_DATA_STRICT:-1}
