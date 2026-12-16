@@ -28,10 +28,9 @@ export function CaptionPlans() {
   const { t } = useTranslation('home')
   const { t: tu } = useTranslation()
   const { captionPlans, captionFree } = useLanding()
-  if (!captionPlans.length) return null
 
   return (
-    <div id="caption-plans" className="mx-auto mt-20 max-w-6xl">
+    <div id="caption-plans" className="mx-auto max-w-6xl">
       <header className="mb-10 text-center">
         <p className="text-sm text-muted-foreground">{t('plans.caption.lead')}</p>
         <h3 className="mt-2 font-poster text-4xl md:text-5xl">{t('plans.caption.title')}</h3>
