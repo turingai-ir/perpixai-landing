@@ -59,7 +59,7 @@ export function Hero({ onReady, entered }: { onReady: (api: HeroApi) => void; en
 
   const r = state.ready
   return (
-    <section ref={root} id="top" className="relative min-h-svh overflow-hidden">
+    <section ref={root} id="top" className="relative min-h-dvh overflow-hidden">
       <div
         aria-hidden
         className="circuit absolute inset-0 [mask-image:radial-gradient(ellipse_at_28%_55%,black,transparent_65%)] opacity-40"
@@ -75,9 +75,21 @@ export function Hero({ onReady, entered }: { onReady: (api: HeroApi) => void; en
       {season.id === 'yalda' && <YaldaSeeds />}
       <PixoStage controls={stage} label={characterLabel} badge={{ name: characterName, role: t('stage.badgeRole') }} />
 
-      <div className="relative flex min-h-svh flex-col justify-end px-5 pt-24 pb-8 lg:px-14 wide:w-1/2 wide:justify-center wide:px-6 wide:py-16 tall:wide:py-24">
-        <div className="bg-gradient-to-t from-background via-background/95 to-transparent pt-10 wide:bg-none wide:pt-0">
-          <div className="mb-5 flex items-center justify-between gap-3 lg:mb-7">
+      <div
+        className={`relative flex min-h-dvh flex-col justify-end px-5 pb-6 lg:px-14 wide:w-1/2 wide:justify-center wide:px-6 wide:py-16 tall:wide:py-24 ${
+          state.step === 'phone' ? 'pt-16' : 'pt-24 pb-8'
+        }`}
+      >
+        <div
+          className={`bg-gradient-to-t from-background via-background/95 to-transparent wide:bg-none wide:pt-0 ${
+            state.step === 'phone' ? 'pt-4' : 'pt-10'
+          }`}
+        >
+          <div
+            className={`flex items-center justify-between gap-3 lg:mb-7 ${
+              state.step === 'phone' ? 'mb-3 max-sm:hidden' : 'mb-5'
+            }`}
+          >
             {/* Marquee sign: what's showing tonight */}
             <div className="inline-flex flex-col gap-1.5">
               <div className="bulbs w-full" />

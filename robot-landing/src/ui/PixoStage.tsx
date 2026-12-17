@@ -52,7 +52,7 @@ export function PixoStage({ controls, label, badge }: Props) {
         <img
           src={asset('brand/pixo.webp')}
           alt={label}
-          className="absolute top-0 h-[66%] w-full [mask-image:linear-gradient(black_78%,transparent)] object-contain object-bottom wide:left-0 wide:h-full wide:w-1/2 wide:[mask-image:radial-gradient(ellipse_60%_65%_at_50%_55%,black_60%,transparent)]"
+          className="absolute top-14 h-[52%] w-full [mask-image:linear-gradient(black_78%,transparent)] object-contain object-bottom sm:top-0 sm:h-[66%] wide:left-0 wide:top-0 wide:h-full wide:w-1/2 wide:[mask-image:radial-gradient(ellipse_60%_65%_at_50%_55%,black_60%,transparent)]"
         />
       )}
       {Scene && !still && (
@@ -60,7 +60,7 @@ export function PixoStage({ controls, label, badge }: Props) {
           role="img"
           aria-label={label}
           style={{ opacity: shown ? 1 : 0 }}
-          className="absolute inset-x-0 top-0 h-[66%] w-full [mask-image:linear-gradient(black_78%,transparent)] transition-opacity duration-1500 wide:h-full wide:[mask-image:none]"
+          className="absolute inset-x-0 top-14 h-[52%] w-full [mask-image:linear-gradient(black_78%,transparent)] transition-opacity duration-1500 sm:top-0 sm:h-[66%] wide:top-0 wide:h-full wide:[mask-image:none]"
         >
           <StageBoundary onError={toStill}>
             <Scene

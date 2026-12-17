@@ -1,17 +1,38 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-/** Mobile-only sign-up bar once the conversation has scrolled away. */
+/** Mobile-only sign-up bar once the conversation has scrolled away (hidden while typing). */
 export function StickyCta({ onSignup }: { onSignup: () => void }) {
   const { t } = useTranslation()
-  const [show, setShow] = useState(false)
+  const [scrolledPast, setScrolledPast] = useState(false)
+  const [typing, setTyping] = useState(false)
+
   useEffect(() => {
     const hero = document.getElementById('top')
     if (!hero) return
-    const io = new IntersectionObserver(([e]) => setShow(!e.isIntersecting), { threshold: 0.15 })
+    const io = new IntersectionObserver(([e]) => setScrolledPast(!e.isIntersecting), { threshold: 0.15 })
     io.observe(hero)
     return () => io.disconnect()
   }, [])
+
+  useEffect(() => {
+    const onFocusIn = (e: FocusEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA') setTyping(true)
+    }
+    const onFocusOut = () => {
+      const tag = (document.activeElement as HTMLElement | null)?.tagName
+      setTyping(tag === 'INPUT' || tag === 'TEXTAREA')
+    }
+    document.addEventListener('focusin', onFocusIn)
+    document.addEventListener('focusout', onFocusOut)
+    return () => {
+      document.removeEventListener('focusin', onFocusIn)
+      document.removeEventListener('focusout', onFocusOut)
+    }
+  }, [])
+
+  const show = scrolledPast && !typing
 
   return (
     <div
