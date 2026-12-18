@@ -31,8 +31,8 @@ export function Plans({ onChoose }: { onChoose: (planSlug: string) => void }) {
   const { plans, freePlan } = landing
   const main = durationLabels(primaryDuration(landing), t)
   const root = useRef<HTMLElement>(null)
-  const [kind, setKind] = useState<PlanKind>('core')
   const hasCaption = landing.captionPlans.length > 0
+  const [kind, setKind] = useState<PlanKind>(hasCaption ? 'caption' : 'core')
   // Pixo's "show me the plans" buttons pick the tab.
   useEffect(() => {
     const onKind = (e: Event) => setKind((e as CustomEvent<PlanKind>).detail === 'caption' && hasCaption ? 'caption' : 'core')
