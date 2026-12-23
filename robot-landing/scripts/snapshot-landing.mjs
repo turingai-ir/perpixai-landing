@@ -29,6 +29,16 @@ const get = async (path) => {
 const items = (v) => (Array.isArray(v) ? v : (v?.items ?? []))
 const same = (a, b) => JSON.stringify([a.plans, a.captionPlans, a.models]) === JSON.stringify([b.plans, b.captionPlans, b.models])
 
+const rateFields = (r) =>
+  r && typeof r === 'object'
+    ? {
+        input: r.input,
+        output: r.output,
+        ...(r.cache_read != null ? { cache_read: r.cache_read } : {}),
+        ...(r.cache_creation != null ? { cache_creation: r.cache_creation } : {}),
+      }
+    : undefined
+
 const planFields = (p) => ({
   kind: p.kind,
   name: p.name,
@@ -64,6 +74,8 @@ try {
       supported_outputs: m.supported_outputs,
       min_cost: m.min_cost,
       max_cost: m.max_cost,
+      ...(rateFields(m.customer_pricing) ? { customer_pricing: rateFields(m.customer_pricing) } : {}),
+      ...(rateFields(m.official_pricing) ? { official_pricing: rateFields(m.official_pricing) } : {}),
     })),
   }
   const parsed = parseLanding(next.plans, next.models, next.captionPlans, 'snapshot')

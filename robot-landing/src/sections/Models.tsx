@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { clsx } from 'clsx'
 import { useTranslation } from 'react-i18next'
 import { formatNumber } from '@/i18n/format'
-import { roundCredits } from '@/lib/landing/format'
 import { useLanding } from '@/lib/landing/client'
 import type { ModelKind } from '@/lib/landing/types'
 import { Icon } from '@/ui/Icon'
@@ -14,8 +13,8 @@ const PREVIEW = 6
 type Filter = 'all' | ModelKind
 
 /**
- * The cast: every model the account unlocks, with what it makes and where its price starts. All cards are in the HTML (crawlers and
- * no-JS visitors see every model); the filter and "show all" only hide the ones that are not wanted right now.
+ * The cast: image and video models only, with what each makes and (when available) how much cheaper it is than the
+ * main provider. No raw prices are shown on the landing cards.
  */
 export function Models() {
   const { t } = useTranslation('home')
@@ -86,7 +85,9 @@ export function Models() {
                 <p className="text-subtle-foreground">
                   {t('models.inputsLabel')} {m.inputs.map((i) => t(`models.inputs.${i}`)).join('، ')}
                 </p>
-                <p className="font-semibold text-accent">{t('models.from', { credits: formatNumber(roundCredits(m.minCredits)) })}</p>
+                {m.discountPercent != null && (
+                  <p className="font-semibold text-accent">{t('models.discountOff', { percent: formatNumber(m.discountPercent) })}</p>
+                )}
               </div>
             </li>
           ))}

@@ -20,6 +20,13 @@ export type ApiPlan = {
   settings?: unknown
 }
 
+export type ApiTokenRates = {
+  input: number
+  output: number
+  cache_read?: number | null
+  cache_creation?: number | null
+}
+
 export type ApiModel = {
   name: string
   model_owner: string
@@ -30,6 +37,8 @@ export type ApiModel = {
   /** micro-USD per generation, cheapest and most expensive configuration */
   min_cost: number
   max_cost: number
+  customer_pricing?: ApiTokenRates | null
+  official_pricing?: ApiTokenRates | null
   tags?: string[]
 }
 
@@ -71,8 +80,10 @@ export type Model = {
   description: string
   inputs: ModelInput[]
   kind: ModelKind
-  /** starting price per generation, in credits */
+  /** starting price per generation, in credits (used only for ordering inside each group) */
   minCredits: number
+  /** conservative discount percent vs official/main provider price, when provided by the API */
+  discountPercent: number | null
 }
 
 export type LandingData = {

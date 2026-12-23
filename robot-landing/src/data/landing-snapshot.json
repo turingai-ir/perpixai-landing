@@ -1,13 +1,13 @@
 {
-  "fetchedAt": "2026-12-17T10:09:14.729Z",
+  "fetchedAt": "2026-12-23T16:03:58.696Z",
   "plans": [
     {
       "kind": "core",
       "name": "BUSINESS",
       "display_name": "سازمانی",
       "description": "مناسب برای سازمان ها و کاربران حرفه ای و پر مصرف",
-      "base_price_irr": 176400000,
-      "discounted_price_irr": 166110000,
+      "base_price_irr": 174840000,
+      "discounted_price_irr": 164641000,
       "duration_days": 365,
       "balance_gift_amount_usdmicro": 50000000,
       "is_active": true,
@@ -32,8 +32,8 @@
       "name": "CREATOR_PLUS",
       "display_name": "حرفه‌ای",
       "description": "مناسب برای ساخت عکس و مدل های ویدیو های حرفه ای",
-      "base_price_irr": 35280000,
-      "discounted_price_irr": 33810000,
+      "base_price_irr": 34968000,
+      "discounted_price_irr": 33511000,
       "duration_days": 365,
       "balance_gift_amount_usdmicro": 10000000,
       "is_active": true,
@@ -58,8 +58,8 @@
       "name": "CREATOR",
       "display_name": "سازنده",
       "description": "مناسب برای ساخت عکس و مدل های ویدیویی متوسط",
-      "base_price_irr": 18228000,
-      "discounted_price_irr": 17199000,
+      "base_price_irr": 18066800,
+      "discounted_price_irr": 17046900,
       "duration_days": 365,
       "balance_gift_amount_usdmicro": 5000000,
       "is_active": true,
@@ -84,8 +84,8 @@
       "name": "LOW_USAGE",
       "display_name": "کم مصرف",
       "description": "مناسب برای تولید عکس",
-      "base_price_irr": 7350000,
-      "discounted_price_irr": 6468000,
+      "base_price_irr": 7285000,
+      "discounted_price_irr": 6410800,
       "duration_days": 365,
       "balance_gift_amount_usdmicro": 2000000,
       "is_active": true,
@@ -138,8 +138,8 @@
       "name": "caption-LOW_USAGE",
       "display_name": "کپشن زیرنویس",
       "description": "مناسب برای تولید محتوا، تولید هوشمند کپشن زیرنویس با AI و دسترسی به تمامی مدل ها",
-      "base_price_irr": 5880000,
-      "discounted_price_irr": 2940000,
+      "base_price_irr": 5828000,
+      "discounted_price_irr": 2914000,
       "duration_days": 30,
       "balance_gift_amount_usdmicro": 0,
       "is_active": true,
@@ -181,14 +181,45 @@
         "studio": {
           "caption_preset_limit": 1,
           "transcript_daily_limit": 1,
-          "transcript_max_duration_seconds": 60,
-          "transcript_daily_minutes_limit": 1,
-          "transcript_monthly_minutes_limit": 1
+          "transcript_max_duration_seconds": 120,
+          "transcript_daily_minutes_limit": 2,
+          "transcript_monthly_minutes_limit": 2
         }
       }
     }
   ],
   "models": [
+    {
+      "name": "META_MUSE_IMAGE_2",
+      "model_owner": "META",
+      "display_name": "Muse Image 2",
+      "description": "مدل Muse Image 2 از Meta از طریق Runware برای تولید و ویرایش تصویر، تا ۱۰ تصویر مرجع و خروجی 1K یا 2K از متن.",
+      "supported_inputs": [
+        "TEXT",
+        "IMAGE"
+      ],
+      "supported_outputs": [
+        "IMAGE"
+      ],
+      "min_cost": 10000,
+      "max_cost": 10000
+    },
+    {
+      "name": "META_MUSE_VIDEO_2",
+      "model_owner": "META",
+      "display_name": "Muse Video 2",
+      "description": "مدل Muse Video 2 از Meta برای تولید ویدیوی ۷۲۰p از ۴ تا ۳۰ ثانیه با صدا، از متن یا با هدایت تصاویر و صداهای مرجع.",
+      "supported_inputs": [
+        "TEXT",
+        "IMAGE",
+        "AUDIO"
+      ],
+      "supported_outputs": [
+        "VIDEO"
+      ],
+      "min_cost": 120000,
+      "max_cost": 2400000
+    },
     {
       "name": "GROK_IMAGINE_IMAGE_2_POINT_0",
       "model_owner": "X_AI",
@@ -203,6 +234,53 @@
       ],
       "min_cost": 40000,
       "max_cost": 80000
+    },
+    {
+      "name": "BYTEDANCE_SEEDANCE_2_POINT_6",
+      "model_owner": "BYTE_DANCE",
+      "display_name": "Seedance 2.6",
+      "description": "مدل ByteDance Seedance 2.6 از طریق Runware برای تولید ویدیوی ۴ تا ۳۰ ثانیه تا 4K، کنترل فریم اول و آخر، ترکیب مراجع تصویر، ویدیو و صدا، ویرایش و تمدید ویدیو با صدای همگام.",
+      "supported_inputs": [
+        "TEXT",
+        "IMAGE",
+        "VIDEO",
+        "AUDIO"
+      ],
+      "supported_outputs": [
+        "VIDEO"
+      ],
+      "min_cost": 609840,
+      "max_cost": 61158000
+    },
+    {
+      "name": "GOOGLE_NANO_BANANA_2_1",
+      "model_owner": "GOOGLE",
+      "display_name": "Nano Banana 2.1",
+      "description": "مدل Google Nano Banana 2.1 از طریق Runware برای تولید و ویرایش تصویر با ترکیب‌بندی دقیق‌تر، حفظ هماهنگی سوژه، تا ۱۴ تصویر مرجع و امکان جستجوی زنده‌ی وب و تصویر، در وضوح 1K تا 4K.",
+      "supported_inputs": [
+        "TEXT",
+        "IMAGE"
+      ],
+      "supported_outputs": [
+        "IMAGE"
+      ],
+      "min_cost": 40000,
+      "max_cost": 200000
+    },
+    {
+      "name": "OPENAI_GPT_IMAGE_2_5_SUNBURST",
+      "model_owner": "OPEN_AI",
+      "display_name": "GPT Image 2.5 Sunburst",
+      "description": "مدل OpenAI GPT Image 2.5 Sunburst از طریق Runware برای تولید و ویرایش تصویر با تصاویر مرجع، ماسک و پس‌زمینهٔ شفاف.",
+      "supported_inputs": [
+        "TEXT",
+        "IMAGE"
+      ],
+      "supported_outputs": [
+        "IMAGE"
+      ],
+      "min_cost": 200000,
+      "max_cost": 200000
     },
     {
       "name": "ALIBABA_HAPPYWAN",
@@ -222,66 +300,19 @@
       "max_cost": 18016667
     },
     {
-      "name": "GOOGLE_NANO_BANANA_2_1",
-      "model_owner": "GOOGLE",
-      "display_name": "Nano Banana 2.1",
-      "description": "مدل Google Nano Banana 2.1 از طریق Runware برای تولید و ویرایش تصویر با ترکیب‌بندی دقیق‌تر، حفظ هماهنگی سوژه، تا ۱۴ تصویر مرجع و امکان جستجوی زنده‌ی وب و تصویر، در وضوح 1K تا 4K.",
+      "name": "KLINGAI_VIDEO_4_5",
+      "model_owner": "K_LING_AI",
+      "display_name": "Kling 4.5 Preview",
+      "description": "مدل Kling 4.5 (پیش‌نمایش) از Kling AI از طریق KIE و Runware برای تولید ویدیوی ۴۸۰p یا ۱۰۸۰p از ۳ تا ۴۵ ثانیه با صدای طبیعی، از متن یا فریم آغازین و پایانی.",
       "supported_inputs": [
         "TEXT",
         "IMAGE"
-      ],
-      "supported_outputs": [
-        "IMAGE"
-      ],
-      "min_cost": 40000,
-      "max_cost": 200000
-    },
-    {
-      "name": "BYTEDANCE_SEEDANCE_2_POINT_5",
-      "model_owner": "BYTE_DANCE",
-      "display_name": "Seedance 2.5",
-      "description": "مدل ByteDance Seedance 2.5 از طریق Runware برای تولید ویدیوی ۴ تا ۳۰ ثانیه، کنترل فریم اول و آخر، ترکیب مراجع تصویر، ویدیو و صدا، ویرایش و تمدید ویدیو با صدای همگام.",
-      "supported_inputs": [
-        "TEXT",
-        "IMAGE",
-        "VIDEO",
-        "AUDIO"
       ],
       "supported_outputs": [
         "VIDEO"
       ],
-      "min_cost": 410000,
-      "max_cost": 22024500
-    },
-    {
-      "name": "OPENAI_GPT_IMAGE_2_5_SUNBURST",
-      "model_owner": "OPEN_AI",
-      "display_name": "GPT Image 2.5 Sunburst",
-      "description": "مدل OpenAI GPT Image 2.5 Sunburst از طریق Runware برای تولید و ویرایش تصویر با تصاویر مرجع، ماسک و پس‌زمینهٔ شفاف.",
-      "supported_inputs": [
-        "TEXT",
-        "IMAGE"
-      ],
-      "supported_outputs": [
-        "IMAGE"
-      ],
-      "min_cost": 200000,
-      "max_cost": 200000
-    },
-    {
-      "name": "OPENAI_GPT_IMAGE_2_5_FLARE",
-      "model_owner": "OPEN_AI",
-      "display_name": "GPT Image 2.5 Flare",
-      "description": "مدل OpenAI GPT Image 2.5 Flare از طریق Runware برای تولید و ویرایش تصویر با تصاویر مرجع، ماسک و پس‌زمینهٔ شفاف.",
-      "supported_inputs": [
-        "TEXT",
-        "IMAGE"
-      ],
-      "supported_outputs": [
-        "IMAGE"
-      ],
-      "min_cost": 50000,
-      "max_cost": 50000
+      "min_cost": 165000,
+      "max_cost": 11070000
     },
     {
       "name": "ALIBABA_WAN_3_0",
@@ -301,6 +332,21 @@
       "max_cost": 3000000
     },
     {
+      "name": "OPENAI_GPT_IMAGE_2_5_FLARE",
+      "model_owner": "OPEN_AI",
+      "display_name": "GPT Image 2.5 Flare",
+      "description": "مدل OpenAI GPT Image 2.5 Flare از طریق Runware برای تولید و ویرایش تصویر با تصاویر مرجع، ماسک و پس‌زمینهٔ شفاف.",
+      "supported_inputs": [
+        "TEXT",
+        "IMAGE"
+      ],
+      "supported_outputs": [
+        "IMAGE"
+      ],
+      "min_cost": 50000,
+      "max_cost": 50000
+    },
+    {
       "name": "KLINGAI_VIDEO_4_0_FLASH",
       "model_owner": "K_LING_AI",
       "display_name": "Kling 4.0 Flash",
@@ -314,6 +360,21 @@
       ],
       "min_cost": 255000,
       "max_cost": 1880000
+    },
+    {
+      "name": "OPENAI_GPT_IMAGE_2",
+      "model_owner": "OPEN_AI",
+      "display_name": "GPT Image 2",
+      "description": "مدل OpenAI GPT Image 2 از طریق Runware برای تبدیل متن به تصویر، تصویر به تصویر و ویرایش تصویر. این مدل برای انطباق بالا با پرامپت، نمایش متن‌های خوانای جاسازی‌شده، ویرایش‌های دقیق، رندر واقع‌گرایانه، پوسترها، بسته‌بندی‌ها، طرح‌های محصول، نمودارها و تصاویر حساس به چیدمان مناسب است.",
+      "supported_inputs": [
+        "TEXT",
+        "IMAGE"
+      ],
+      "supported_outputs": [
+        "IMAGE"
+      ],
+      "min_cost": 5000,
+      "max_cost": 401000
     },
     {
       "name": "GROK_IMAGINE_VIDEO",
@@ -332,6 +393,20 @@
       "max_cost": 1052000
     },
     {
+      "name": "IDEOGRAM_4_0",
+      "model_owner": "IDEOGRAM",
+      "display_name": "Ideogram 4.0",
+      "description": "مدل Ideogram 4.0 از طریق Runware برای تولید تصاویر باکیفیت بر اساس متن با تایپوگرافی قوی، رندر دقیق متن، ترکیب‌بندی‌های طراحی‌محور، پوسترها، گرافیک‌های برند شده، بسته‌بندی‌ها، تصاویر محصول، خروجی‌های مناسب برای پس‌زمینه شفاف و تولید تصاویر ۲K با وضوح عالی.",
+      "supported_inputs": [
+        "TEXT"
+      ],
+      "supported_outputs": [
+        "IMAGE"
+      ],
+      "min_cost": 30000,
+      "max_cost": 100000
+    },
+    {
       "name": "GROK_IMAGINE_VIDEO_1_POINT_5",
       "model_owner": "X_AI",
       "display_name": "Grok Imagine Video 1.5",
@@ -347,10 +422,10 @@
       "max_cost": 3760000
     },
     {
-      "name": "OPENAI_GPT_IMAGE_2",
-      "model_owner": "OPEN_AI",
-      "display_name": "GPT Image 2",
-      "description": "مدل OpenAI GPT Image 2 از طریق Runware برای تبدیل متن به تصویر، تصویر به تصویر و ویرایش تصویر. این مدل برای انطباق بالا با پرامپت، نمایش متن‌های خوانای جاسازی‌شده، ویرایش‌های دقیق، رندر واقع‌گرایانه، پوسترها، بسته‌بندی‌ها، طرح‌های محصول، نمودارها و تصاویر حساس به چیدمان مناسب است.",
+      "name": "GOOGLE_NANO_BANANA_2_LITE",
+      "model_owner": "GOOGLE",
+      "display_name": "Nano Banana 2 Lite",
+      "description": "Google Nano Banana 2 Lite model with multiple execution modes and provider-specific configurations.",
       "supported_inputs": [
         "TEXT",
         "IMAGE"
@@ -358,22 +433,8 @@
       "supported_outputs": [
         "IMAGE"
       ],
-      "min_cost": 5000,
-      "max_cost": 401000
-    },
-    {
-      "name": "IDEOGRAM_4_0",
-      "model_owner": "IDEOGRAM",
-      "display_name": "Ideogram 4.0",
-      "description": "مدل Ideogram 4.0 از طریق Runware برای تولید تصاویر باکیفیت بر اساس متن با تایپوگرافی قوی، رندر دقیق متن، ترکیب‌بندی‌های طراحی‌محور، پوسترها، گرافیک‌های برند شده، بسته‌بندی‌ها، تصاویر محصول، خروجی‌های مناسب برای پس‌زمینه شفاف و تولید تصاویر ۲K با وضوح عالی.",
-      "supported_inputs": [
-        "TEXT"
-      ],
-      "supported_outputs": [
-        "IMAGE"
-      ],
-      "min_cost": 30000,
-      "max_cost": 100000
+      "min_cost": 20000,
+      "max_cost": 33603
     },
     {
       "name": "BLACK_FOREST_LABS_FLUX_3_VIDEO",
@@ -390,21 +451,6 @@
       ],
       "min_cost": 850000,
       "max_cost": 10800000
-    },
-    {
-      "name": "GOOGLE_NANO_BANANA_2_LITE",
-      "model_owner": "GOOGLE",
-      "display_name": "Nano Banana 2 Lite",
-      "description": "Google Nano Banana 2 Lite model with multiple execution modes and provider-specific configurations.",
-      "supported_inputs": [
-        "TEXT",
-        "IMAGE"
-      ],
-      "supported_outputs": [
-        "IMAGE"
-      ],
-      "min_cost": 20000,
-      "max_cost": 33603
     },
     {
       "name": "RUNWAY_ALEPH_2_0",
@@ -450,6 +496,36 @@
       ],
       "min_cost": 60000,
       "max_cost": 60000
+    },
+    {
+      "name": "GOOGLE_GEMINI_3_5_TRANSCRIBE",
+      "model_owner": "GOOGLE",
+      "display_name": "Google Gemini 3.5 Transcribe",
+      "description": "مدل اختصاصی Google AI Studio برای تبدیل گفتار فارسی و چندزبانه به متن و ساخت زیرنویس (SRT و WebVTT با زمان هر کلمه)، با تفکیک گوینده؛ ورودی فایل صوتی یا ویدیو.",
+      "supported_inputs": [
+        "AUDIO",
+        "VIDEO"
+      ],
+      "supported_outputs": [
+        "TEXT"
+      ],
+      "min_cost": 290,
+      "max_cost": 522000
+    },
+    {
+      "name": "GOOGLE_GEMINI_TRANSCRIBE_1",
+      "model_owner": "GOOGLE",
+      "display_name": "Google Gemini Transcribe 1",
+      "description": "مدل اختصاصی Google AI Studio برای تبدیل گفتار فارسی و چندزبانه به متن و ساخت زیرنویس (SRT و WebVTT با زمان هر کلمه)، با تفکیک گوینده؛ ورودی فایل صوتی یا ویدیو.",
+      "supported_inputs": [
+        "AUDIO",
+        "VIDEO"
+      ],
+      "supported_outputs": [
+        "TEXT"
+      ],
+      "min_cost": 182,
+      "max_cost": 327600
     },
     {
       "name": "GOOGLE_GEMINI_OMNI_FLASH_1_2",
@@ -498,21 +574,6 @@
       "max_cost": 139600
     },
     {
-      "name": "GOOGLE_GEMINI_3_5_TRANSCRIBE",
-      "model_owner": "GOOGLE",
-      "display_name": "Google Gemini 3.5 Transcribe",
-      "description": "مدل اختصاصی Google AI Studio برای تبدیل گفتار فارسی و چندزبانه به متن و ساخت زیرنویس (SRT و WebVTT با زمان هر کلمه)، با تفکیک گوینده؛ ورودی فایل صوتی یا ویدیو.",
-      "supported_inputs": [
-        "AUDIO",
-        "VIDEO"
-      ],
-      "supported_outputs": [
-        "TEXT"
-      ],
-      "min_cost": 290,
-      "max_cost": 522000
-    },
-    {
       "name": "MINIMAX_H3_FAST",
       "model_owner": "MINI_MAX",
       "display_name": "MiniMax H3 Fast",
@@ -528,21 +589,6 @@
       ],
       "min_cost": 184000,
       "max_cost": 2400000
-    },
-    {
-      "name": "GOOGLE_GEMINI_TRANSCRIBE_1",
-      "model_owner": "GOOGLE",
-      "display_name": "Google Gemini Transcribe 1",
-      "description": "مدل اختصاصی Google AI Studio برای تبدیل گفتار فارسی و چندزبانه به متن و ساخت زیرنویس (SRT و WebVTT با زمان هر کلمه)، با تفکیک گوینده؛ ورودی فایل صوتی یا ویدیو.",
-      "supported_inputs": [
-        "AUDIO",
-        "VIDEO"
-      ],
-      "supported_outputs": [
-        "TEXT"
-      ],
-      "min_cost": 182,
-      "max_cost": 327600
     }
   ]
 }

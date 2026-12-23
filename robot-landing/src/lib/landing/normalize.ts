@@ -1,4 +1,16 @@
-import type { ApiModel, ApiPlan, LandingData, Model, ModelInput, ModelKind, Plan, PlanKind, StudioBenefits, StudioLimitKey } from './types'
+import type {
+  ApiModel,
+  ApiPlan,
+  ApiTokenRates,
+  LandingData,
+  Model,
+  ModelInput,
+  ModelKind,
+  Plan,
+  PlanKind,
+  StudioBenefits,
+  StudioLimitKey,
+} from './types'
 
 /** The model subtitles are made with; a plan without it cannot make any, whatever its limits say. */
 export const SUBTITLE_MODEL = 'GOOGLE_GEMINI_3_5_TRANSCRIBE'
@@ -77,6 +89,26 @@ function readPlan(v: unknown): ApiPlan | null {
   }
 }
 
+function readRates(v: unknown): ApiTokenRates | null {
+  if (!isObj(v)) return null
+  const input = num(v.input)
+  const output = num(v.output)
+  if (input === null || output === null || input <= 0 || output <= 0) return null
+  return {
+    input,
+    output,
+    cache_read: num(v.cache_read),
+    cache_creation: num(v.cache_creation),
+  }
+}
+
+function discountPercentOf(customer: ApiTokenRates | null | undefined, official: ApiTokenRates | null | undefined): number | null {
+  if (!customer || !official) return null
+  const pct = (actual: number, listPrice: number) => (listPrice > actual ? Math.floor(((listPrice - actual) / listPrice) * 100) : 0)
+  const discount = Math.min(pct(customer.input, official.input), pct(customer.output, official.output))
+  return discount > 0 ? discount : null
+}
+
 function readModel(v: unknown): ApiModel | null {
   if (!isObj(v)) return null
   const name = str(v.name)
@@ -96,9 +128,13 @@ function readModel(v: unknown): ApiModel | null {
     supported_outputs: outputs,
     min_cost: min,
     max_cost: max,
+    customer_pricing: readRates(v.customer_pricing),
+    official_pricing: readRates(v.official_pricing),
   }
 }
 
+const isImageOrVideoOnly = (m: ApiModel): boolean =>
+  m.supported_outputs.length > 0 && m.supported_outputs.every((o) => o === 'IMAGE' || o === 'VIDEO')
 const kindOf = (m: ApiModel): ModelKind => (m.supported_outputs.includes('VIDEO') ? 'video' : 'image')
 const INPUTS: ModelInput[] = ['TEXT', 'IMAGE', 'VIDEO', 'AUDIO']
 
@@ -149,6 +185,7 @@ export function parseLanding(
   const captionFree = captions.find((p) => p.free) ?? null
 
   const models: Model[] = apiModels
+    .filter(isImageOrVideoOnly)
     .map((m) => ({
       id: m.name,
       owner: ownerLabel(m.model_owner),
@@ -157,8 +194,10 @@ export function parseLanding(
       inputs: INPUTS.filter((i) => m.supported_inputs.includes(i)),
       kind: kindOf(m),
       minCredits: m.min_cost / 1000,
+      discountPercent: discountPercentOf(m.customer_pricing, m.official_pricing),
     }))
     .sort((a, b) => (a.kind === b.kind ? a.minCredits - b.minCredits : a.kind === 'image' ? -1 : 1))
+  if (!models.length) return null
 
   return { plans, freePlan, captionPlans, captionFree, models, source, fetchedAt }
 }
