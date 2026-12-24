@@ -14,6 +14,8 @@ returning member → login, newcomer → inline phone sign-up, or a "magic show"
   `robots.ts` / `sitemap.ts` generate those files. Env vars are `NEXT_PUBLIC_*` (inlined at build, so Docker build args).
 - Anything that touches `window`/`document`/`localStorage` must run in an effect or behind a `typeof window` guard,
   because components are also rendered on the server at build time.
+- `node scripts/build-graph.mjs` (`pnpm graph`) = knowledge graph of the project in `graphify-out/` (git-ignored; needs the `graphify` CLI).
+  Query it with `graphify query|path|explain|affected`. A renamed symbol that the hand-written layer uses fails the build: update the script.
 
 ## Structure
 - `src/config.ts` + `src/lib/auth.ts`: shared auth URL and how the phone is handed over (param + format, env-overridable).

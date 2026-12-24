@@ -149,3 +149,6 @@ dist-artifact
 # Next.js
 next-env.d.ts
 *.tsbuildinfo
+
+# Graphify code map (local, rebuild with the graphify skill)
+graphify-out/

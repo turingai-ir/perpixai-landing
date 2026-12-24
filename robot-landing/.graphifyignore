@@ -1,0 +1,12 @@
+.claude/
+public/
+pnpm-lock.yaml
+src/data/landing-snapshot.json
+package.json
+tsconfig.json
+.prettierrc.json
+scripts/build-graph.mjs
+compose.yaml
+pnpm-workspace.yaml
+postcss.config.mjs
+eslint.config.mjs

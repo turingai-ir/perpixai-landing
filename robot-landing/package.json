@@ -15,7 +15,8 @@
     "check": "pnpm typecheck && pnpm lint && pnpm check:theme && pnpm format:check",
     "check:theme": "node scripts/check-theme.mjs",
     "audit:responsive": "node scripts/audit-responsive.mjs",
-    "snapshot:landing": "node --no-warnings scripts/snapshot-landing.mjs --strict"
+    "snapshot:landing": "node --no-warnings scripts/snapshot-landing.mjs --strict",
+    "graph": "node scripts/build-graph.mjs"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^5.3.0",
