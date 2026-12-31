@@ -11,7 +11,6 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        PNPM_VERSION: ${PNPM_VERSION:-11.4.0}
         PACKAGE_REGISTRY: ${PACKAGE_REGISTRY:-https://registry.npmmirror.com}
         NEXT_PUBLIC_PERPIX_APP_URL: ${NEXT_PUBLIC_PERPIX_APP_URL:-https://app.perpixai.ir}
         NEXT_PUBLIC_PHONE_PARAM: ${NEXT_PUBLIC_PHONE_PARAM:-phone}
